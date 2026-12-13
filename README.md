@@ -2,7 +2,7 @@
 
 PyTorch implementations of **Denoising Diffusion Probabilistic Models (DDPMs)** on low-dimensional datasets:
 
-1. **Unconditional DDPM.** Forward noising, ε-prediction training and ancestral sampling, plus a study of the number of diffusion steps **T** and of **linear / cosine / sigmoid** noise schedules, scored by negative log-likelihood (NLL).
+1. **Unconditional DDPM.** Forward noising, ε-prediction training and reverse sampling, plus a study of the number of diffusion steps **T** and of **linear / cosine / sigmoid** noise schedules, scored by negative log-likelihood (NLL).
 2. **Albatross (64-D) DDPM.** Training, then **deterministic sampling** from a fixed set of prior samples so that the outputs can be reproduced exactly.
 3. **Conditional DDPM + Classifier-Free Guidance (CFG).** Class labels are injected as one-hot vectors, with sampling as ε = (1 + s)·ε_cond − s·ε_uncond over a sweep of guidance scales s.
 4. **Diffusion as a classifier.** A training-free **Classifier-DDPM** picks the class whose conditional denoiser gives the lowest reconstruction error, and is compared against a separately trained MLP classifier.
@@ -38,7 +38,7 @@ PyTorch implementations of **Denoising Diffusion Probabilistic Models (DDPMs)** 
 | `1.1_1&2.py` | Unconditional DDPM with linear, cosine and sigmoid schedulers; T and β sweeps |
 | `sample.py` | Training and sampling driver with a loss-vs-timestep plot |
 | `1.1_3.py` | 64-D Albatross DDPM: trains `albatross_model.pth` and samples deterministically from `albatross_prior_samples.npy` |
-| `reproduce.py` | Regenerates the Albatross samples from the saved model and compares them with a PCA plot |
+| `reproduce.py` | Regenerates the Albatross samples from the saved model and compares them with a PCA plot. It imports `DDPM` and `NoiseScheduler` from a module named `samri`; those are the same classes as in `1.1_3.py` |
 | `1.2_1.py` | Conditional DDPM with one-hot label conditioning |
 | `1.2_2.py` | Classifier-free guidance sampling, MLP classifier training, and accuracy of generated samples on two-moons |
 | `clsss.py` | CFG sampling plus the training-free `ClassifierDDPM` |
