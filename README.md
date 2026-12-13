@@ -60,6 +60,41 @@ python 1.2_2.py --mode sample --dataset moons    # CFG sampling
 
 The trained checkpoints (`*.pth`) and `.npy` data files are produced by the scripts above.
 
+---
+
+## ✅ Corrected implementation: `ddpm.py`
+
+`ddpm.py` is a clean, tested rewrite of the course scripts in one file:
+
+- **Timestep conditioning:** a sinusoidal embedding of t is fed to the denoiser.
+- **Correct reverse step:** x_{t−1} = (x_t − β_t/√(1−ᾱ_t)·ε_θ)/√α_t + σ_t z, using the DDPM posterior variance.
+- **Proper classifier-free guidance:** a dedicated *null* label (dropped in for 20% of training samples) plays the unconditional model, instead of reusing a real class.
+- **Training-free `ClassifierDDPM`:** picks the class whose conditional denoiser best predicts the added noise, averaged over random timesteps.
+- **Schedules:** linear, cosine and sigmoid.
+
+```bash
+pip install torch scikit-learn numpy matplotlib
+python ddpm.py --experiment all      # trains on two-moons, writes results/metrics.json
+```
+
+### Results on two-moons (CPU, ~5 min)
+
+![results](results/ddpm_results.png)
+
+| Samples | Course NLL ↓ | Sliced W2 ↓ | On-manifold ↑ |
+|---|---|---|---|
+| **DDPM (T = 200)** | 0.935 | **0.023** | 89% |
+| Held-out real data | 0.946 | 0.023 | 100% |
+| Gaussian noise | 1.087 | 0.183 | 31% |
+
+- **Diffusion steps (cosine schedule):** quality improves sharply from T = 10 (W2 0.077, 70% on-manifold) to T ≥ 100 (W2 ≈ 0.026, ≈89%), then levels off.
+- **Guidance:** class-conditional samples are classified correctly 100% of the time even at s = 0, because the moons are easy to separate. Raising s moves samples away from the true class distribution (per-class W2 rises from 0.030 at s = 0 to 0.243 at s = 4): guidance trades diversity for class adherence.
+- **Diffusion as a classifier:** 99.1% test accuracy, with no classifier trained.
+
+The course NLL uses a very wide kernel, so it barely separates good samples from noise. Sliced W2 and the on-manifold share are the more informative measures here.
+
+The numbered scripts (`1.1_*.py`, `1.2_*.py`, …) are the original course submission and are kept for reference.
+
 ## 🧰 Tech
 
 `Python` · `PyTorch` · `NumPy` · `scikit-learn` · `Matplotlib`
